@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>aoc</AssemblyName>
+    <RootNamespace>AdventOfCode2026.Cli</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\AdventOfCode2026\AdventOfCode2026.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,6 @@
+* text=auto
+*.sh text eol=lf
+*.pfx binary
+
+# Keep puzzle inputs byte-for-byte as downloaded (no CRLF conversion on checkout).
+src/AdventOfCode2026/Days/**/Inputs/*.txt -text

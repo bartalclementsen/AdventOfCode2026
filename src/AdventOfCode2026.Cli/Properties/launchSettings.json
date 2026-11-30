@@ -1,0 +1,24 @@
+{
+  "profiles": {
+    "aoc run (latest day)": {
+      "commandName": "Project",
+      "commandLineArgs": "run"
+    },
+    "aoc run all": {
+      "commandName": "Project",
+      "commandLineArgs": "run all"
+    },
+    "aoc new (today)": {
+      "commandName": "Project",
+      "commandLineArgs": "new"
+    },
+    "aoc fetch (latest day)": {
+      "commandName": "Project",
+      "commandLineArgs": "fetch"
+    },
+    "aoc status": {
+      "commandName": "Project",
+      "commandLineArgs": "status"
+    }
+  }
+}

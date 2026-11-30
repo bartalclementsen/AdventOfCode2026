@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    All solutions live here: Days/DayNN/Solver.cs with Question.md and Inputs/ next to it.
+    New .cs files are picked up automatically, so 'aoc new' never needs to touch this file.
+    Question.md / Inputs are read from the source folder at runtime (not copied to bin),
+    so editing or adding an input never requires a rebuild.
+  -->
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="AdventOfCode2026.Tests" />
+    <InternalsVisibleTo Include="AdventOfCode2026.Cli" />
+  </ItemGroup>
+
+</Project>

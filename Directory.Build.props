@@ -1,0 +1,33 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- .NET 10 is LTS. To try C# 15 (union types etc.) install the .NET 11 SDK and switch this to net11.0. -->
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.0.0</Version>
+    <Authors>Bartal</Authors>
+    <Product>Advent of Code 2026</Product>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <SuppressNETCoreSdkPreviewMessage>true</SuppressNETCoreSdkPreviewMessage>
+    <DebugType>embedded</DebugType>
+    <DebugSymbols>true</DebugSymbols>
+    <!-- Temporarily disable security warnings for transitive packages. -->
+    <NoWarn>NU1901;NU1902;NU1903;NU1904</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <!--
+      Culture-proof number parsing/formatting everywhere (int.Parse, double.Parse, ToString, string interpolation).
+      Without this a Faroese/Danish culture can turn "1.5" into 15 or print negative numbers with a Unicode minus sign.
+    -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+</Project>
