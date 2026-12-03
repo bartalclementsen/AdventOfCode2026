@@ -1,5 +1,3 @@
-using System.Drawing;
-
 namespace AdventOfCode2026.Days.Day03;
 
 public class Solver : SolverBase
@@ -11,12 +9,10 @@ public class Solver : SolverBase
 
         char[,] map = new char[width, heigh];
         List<Point> treeLocations = [];
-        List<Point> emptyLocations = [];
 
         // Parse
         for (int y = 0; y < heigh; y++)
         {
-
             var line = input.ElementAt(y);
 
             for (int x = 0; x < width; x++)
@@ -28,10 +24,6 @@ public class Solver : SolverBase
                 {
                     treeLocations.Add(new Point(x, y));
                 }
-                else
-                {
-                    emptyLocations.Add(new Point(x, y));
-                }
             }
         }
 
@@ -39,17 +31,10 @@ public class Solver : SolverBase
         int foundSquares = 0;
         foreach (Point treeLocation in treeLocations)
         {
-            // find point in x direction
-            Point? candidate = null;
-            while (true)
+            foreach(var candidate in FindNextTreeX(treeLocations, treeLocation))
             {
-                candidate = FindNextTreeX(map, treeLocation, candidate);
-
-                if (candidate == null)
-                    break;
-
-                int offsetX = candidate.Value.X - treeLocation.X;
-                int offsetY = candidate.Value.Y - treeLocation.Y;
+                int offsetX = candidate.X - treeLocation.X;
+                int offsetY = candidate.Y - treeLocation.Y;
 
                 bool hasY = IsTree(map, new Point(treeLocation.X + (offsetY * -1), treeLocation.Y + (offsetX)));
                 bool hasXY = IsTree(map, new Point(treeLocation.X + (offsetX - offsetY), treeLocation.Y + (offsetY + offsetX)));
@@ -71,7 +56,6 @@ public class Solver : SolverBase
 
         char[,] map = new char[width, heigh];
         List<Point> treeLocations = [];
-        List<Point> emptyLocations = [];
 
         // Parse
         for (int y = 0; y < heigh; y++)
@@ -88,10 +72,6 @@ public class Solver : SolverBase
                 {
                     treeLocations.Add(new Point(x, y));
                 }
-                else
-                {
-                    emptyLocations.Add(new Point(x, y));
-                }
             }
         }
 
@@ -100,16 +80,10 @@ public class Solver : SolverBase
         foreach (Point treeLocation in treeLocations)
         {
             // find point in x direction
-            Point? candidate = null;
-            while (true)
+            foreach (var candidate in FindNextTreeXY(treeLocations, treeLocation))
             {
-                candidate = FindNextTreeXY(map, treeLocation, candidate);
-
-                if (candidate == null)
-                    break;
-
-                int offsetX = candidate.Value.X - treeLocation.X;
-                int offsetY = candidate.Value.Y - treeLocation.Y;
+                int offsetX = candidate.X - treeLocation.X;
+                int offsetY = candidate.Y - treeLocation.Y;
 
                 bool hasY = IsTree(map, new Point(treeLocation.X + (offsetY * -1), treeLocation.Y + (offsetX)));
                 bool hasXY = IsTree(map, new Point(treeLocation.X + (offsetX - offsetY), treeLocation.Y + (offsetY + offsetX)));
@@ -143,38 +117,50 @@ public class Solver : SolverBase
         return c == '#';
     }
 
-    private static Point? FindNextTreeX(char[,] map, Point from, Point? after)
+    private static IEnumerable<Point> FindNextTreeX(IEnumerable<Point> treeList, Point from)
     {
-        for (int x = (after?.X ?? from.X) + 1; x < map.GetLength(0); x++)
+        Point? after = null;
+        foreach (Point tree in treeList)
         {
-            if (IsTree(map[x, from.Y]))
+            bool isValidCorner = tree.X > from.X && tree.Y == from.Y;
+            if (isValidCorner == false)
+                continue;
+
+            if (after.HasValue == false)
             {
-                return new Point(x, from.Y);
+                after = tree;
+                yield return tree;
+            }
+                
+            else if (tree.X > after.Value.X)
+            {
+                after = tree;
+                yield return tree;
             }
         }
-
-        return null;
     }
 
-    private static Point? FindNextTreeXY(char[,] map, Point from, Point? after)
+    private static IEnumerable<Point> FindNextTreeXY(IEnumerable<Point> treeList, Point from)
     {
-        for (int y = (after?.Y ?? from.Y); y < map.GetLength(1); y++)
+        Point? previous = null;
+        foreach (Point tree in treeList)
         {
-            int startingX = from.X + 1;
-            if (after.HasValue && y == after.Value.Y)
-            {
-                startingX = after.Value.X + 1;
-            }
+            bool isValidCorner = tree.X > from.X && tree.Y >= from.Y;
+            if (isValidCorner == false)
+                continue;
 
-            for (int x = startingX; x < map.GetLength(0); x++)
+            if (previous.HasValue == false)
             {
-                if (IsTree(map[x, y]))
-                {
-                    return new Point(x, y);
-                }
+                previous = tree;
+                yield return tree;
+            }
+            else if (tree.Y == previous.Value.Y && tree.X > previous.Value.X || tree.Y > previous.Value.Y)
+            {
+                previous = tree;
+                yield return tree;
             }
         }
-
-        return null;
     }
 }
+
+public readonly record struct Point(int X, int Y);
