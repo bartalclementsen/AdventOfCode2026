@@ -119,17 +119,69 @@ public class SolverTests
     }
 
     [Fact]
+    public void Part1_Example_9()
+    {
+        // Arrange
+        string[] input = Input.Lines("""
+            rgbrgbrgbr
+            ?rv
+            o??v???y
+            ??bg?v??
+            ??b?????
+            ???
+            """);
+        Solver unit = GetUnit();
+
+        // Act
+        Answer result = unit.Solve1(input);
+
+        // Assert
+        Assert.Equal("16", result);
+    }
+
+    [Fact]
     public void Part2_Example()
     {
         // Arrange
-        string[] input = Input.Lines(Example);
+        string[] input = Input.Lines("""
+            rro??
+            ?g
+            ?g???
+            ??r?????
+            ??g?
+            ??
+            yy?v?o
+            ???v
+            b?g??
+            ?y??v?or
+            ????r?o
+            ??
+            ?????
+            ?r??v?r
+            """);
         Solver unit = GetUnit();
 
         // Act
         Answer result = unit.Solve2(input);
 
         // Assert
-        Assert.Equal("?", result);
+        Assert.Equal("16", result);
+    }
+
+    [Fact]
+    public void Part2_Example_2()
+    {
+        // Arrange
+        string[] input = Input.Lines("""
+            rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r
+            """);
+        Solver unit = GetUnit();
+
+        // Act
+        Answer result = unit.Solve2(input);
+
+        // Assert
+        Assert.Equal("16", result);
     }
 
     // Real inputs: verified against Inputs/answers.json.
