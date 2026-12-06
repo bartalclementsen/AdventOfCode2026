@@ -9,99 +9,104 @@ public class Solver : SolverBase
         List<Button> buttons = [.. input[0].Split(" ").Select(i => new Button(i))];
         buttons.Add(new Button(string.Empty));
 
-        Dictionary<int, List<Button>> combinations = [];
-
-        foreach (Button button in buttons)
-        {
-            DoStuff(buttons, combinations, 0, [], button, 3);
-        }
-
-
-
-        //Dictionary<int, List<Button>> combinations2 = [];
-
-        //for (int k = 0; k < buttons.Count; k++)
-        //{
-        //    for (int j = 0; j < buttons.Count; j++)
-        //    {
-        //        for (int i = 0; i < buttons.Count; i++)
-        //        {
-        //            int result = 0;
-        //            result = PerformOperation(result, buttons[k]);
-        //            result = PerformOperation(result, buttons[j]);
-        //            result = PerformOperation(result, buttons[i]);
-
-        //            if (combinations2.ContainsKey(result) == false)
-        //            {
-        //                combinations2[result] = [buttons[k], buttons[j], buttons[i]];
-        //            }
-        //        }
-        //    }
-        //}
-
-        //Console.WriteLine("Missing in new");
-        //foreach (var item in combinations2)
-        //{
-        //    if(combinations.ContainsKey(item.Key) == false)
-        //    {
-        //        Console.WriteLine($"{item.Key} {string.Join("", item.Value)}");
-        //    }
-        //}
-
-        //Console.WriteLine("Missing in Old");
-        //foreach (var item in combinations)
-        //{
-        //    if (combinations2.ContainsKey(item.Key) == false)
-        //    {
-        //        Console.WriteLine($"{item.Key} {string.Join("", item.Value)}");
-        //    }
-        //}
-
-
-        return combinations.Keys.Sum();
+        return Solve(buttons, 3);
     }
 
-    private int PerformOperation(int value, Button b)
+    public override Answer Solve2(string[] input)
     {
-        int result = 0;
-        if(b.IsDigit)
+        List<Button> buttons = [.. input[0].Split(" ").Select(i => new Button(i))];
+        return Solve(buttons);
+    }
+
+    private long Solve(List<Button> buttons, int? maxDebth = null)
+    {
+        HashSet<long> checkedNumbers = [0];
+        List<long> foundNumbers = [0];
+        List<string> foundNumbersCombinations = [""];
+
+        Queue<long> numbersToCheck2 = new(); ;
+        numbersToCheck2.Enqueue(0);
+
+        int depth = 0;
+        while (numbersToCheck2.Count > 0 && (maxDebth == null || depth < maxDebth))
         {
-            result = value * 10 + b.Value1!.Value;
+            depth++;
+
+            Queue<long> numbersToCheck = new(numbersToCheck2);
+            numbersToCheck2.Clear();
+
+            while (numbersToCheck.Count > 0)
+            {
+                long foundNumber = numbersToCheck.Dequeue();
+
+                foreach (Button button in buttons)
+                {
+                    long newSum = PerformOperation(foundNumber, button);
+
+                    if (newSum >= 10000)
+                    {
+                        continue; // skip
+                    }
+
+                    if (foundNumbers.Contains(newSum) == false)
+                    {
+                        foundNumbers.Add(newSum);
+                    }
+
+                    if (checkedNumbers.Contains(newSum) == false)
+                    {
+                        numbersToCheck2.Enqueue(newSum);
+                        checkedNumbers.Add(newSum);
+                    }
+                }
+            }
+
+            foundNumbers.Sort();
         }
-        else if(b.IsMultiplication)
+
+        return foundNumbers.Sum();
+    }
+
+    private long PerformOperation(long value, Button b)
+    {
+        long result = 0;
+        if (b.IsDigit)
+        {
+            result = (value * 10) + b.Value1!.Value;
+        }
+        else if (b.IsMultiplication)
         {
             result = value * b.Value1!.Value;
         }
-        else if(b.IsDivision)
+        else if (b.IsDivision)
         {
             result = value / b.Value1!.Value;
         }
-        else if(b.IsChange)
+        else if (b.IsChange)
         {
-            var stringValue = value.ToString();
-            var from = b.Value1!.Value.ToString();
-            var to = b.Value2!.Value.ToString();
+            string stringValue = value.ToString();
+            string from = b.Value1!.Value.ToString();
+            string to = b.Value2!.Value.ToString();
 
-            while(stringValue.Contains(from))
+            while (stringValue.Contains(from))
             {
                 stringValue = stringValue.Replace(from, to);
             }
 
-            result = int.Parse(stringValue);
+            result = long.Parse(stringValue);
         }
-        else if(b.IsOctal)
+        else if (b.IsOctal)
         {
             string ocal = Convert.ToString(value, 8);
-            result = int.Parse(ocal);
+            result = long.Parse(ocal);
         }
-        else if(b.IsBackspace)
+        else if (b.IsBackspace)
         {
             result = (int)((double)value / 10);
         }
 
         return result;
     }
-
 
     public class Button
     {
@@ -123,19 +128,19 @@ public class Solver : SolverBase
 
         public bool IsBackspace { get; set; }
 
-        private string _value;
+        private readonly string _value;
 
         public Button(string value)
         {
             _value = value;
 
-            if(value == string.Empty)
+            if (value == string.Empty)
             {
                 IsEmpty = true;
             }
 
             var digitMatch = Regex.Match(value, "\\[(\\d+)\\]");
-            if(digitMatch.Success)
+            if (digitMatch.Success)
             {
                 Value1 = int.Parse(digitMatch.Groups[1].Value);
                 IsDigit = true;
@@ -163,12 +168,12 @@ public class Solver : SolverBase
                 IsChange = true;
             }
 
-            if(value == "[oct]")
+            if (value == "[oct]")
             {
                 IsOctal = true;
             }
 
-            if(value == "[bksp]")
+            if (value == "[bksp]")
             {
                 IsBackspace = true;
             }
@@ -177,64 +182,6 @@ public class Solver : SolverBase
         public override string ToString()
         {
             return _value;
-        }
-    }
-
-
-
-    public override Answer Solve2(string[] input)
-    {
-        List<Button> buttons = [.. input[0].Split(" ").Select(i => new Button(i))];
-        Dictionary<int, List<Button>> combinations = new();
-
-
-        foreach (Button button in buttons)
-        {
-            DoStuff(buttons, combinations, 0, [], button);
-        }
-
-        var V = combinations.Keys.Sum(); ;
-
-        return combinations.Keys.Sum();
-    }
-
-    private void DoStuff(List<Button> allButtons, Dictionary<int, List<Button>> combinations, int sum, List<Button> pressedButtons, Button button, int? maxDepth = null)
-    {
-        int newSum = PerformOperation(sum, button);
-
-        if (maxDepth.HasValue && pressedButtons.Count >= maxDepth)
-            return;
-
-        if(newSum != 0 && newSum == sum || newSum > 10000)
-        {
-            return;
-        }
-
-        var newPressedButtons = new List<Button>(pressedButtons)
-        {
-            button
-        };
-
-        if (newSum != 0 && combinations.ContainsKey(newSum))
-        {
-            if (combinations[newSum].Count > newPressedButtons.Count)
-            {
-                combinations[newSum] = newPressedButtons;
-            }
-            else
-            {
-                return;
-            }
-        }
-
-        if (combinations.ContainsKey(newSum) == false)
-        {
-            combinations.Add(newSum, newPressedButtons);
-        }
-
-        foreach (Button newButton in allButtons)
-        {
-            DoStuff(allButtons, combinations, newSum, newPressedButtons, newButton, maxDepth);
         }
     }
 }
